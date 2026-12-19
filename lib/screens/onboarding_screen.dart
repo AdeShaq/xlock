@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
+import '../utils/platform_info.dart';
 import '../theme/app_theme.dart';
 import '../data/app_repository.dart';
 import '../models/morning_routine.dart';
@@ -352,7 +353,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
           ),
           SizedBox(height: 12),
-          if (Platform.isAndroid)
+          if (isAndroidDevice)
             _buildPermissionTile(
               title: 'Do Not Disturb (DND) Access',
               subtitle: 'Allows lock-in pulses to sound during critical focus blocks',

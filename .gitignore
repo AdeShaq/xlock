@@ -88,3 +88,6 @@ water_refactor.js
 **/build/
 **/.gradle/
 **/.cxx/
+
+# Local Claude/editor config
+.claude/

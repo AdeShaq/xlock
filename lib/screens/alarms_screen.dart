@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
+import '../utils/platform_info.dart';
 import '../data/app_repository.dart';
 import '../theme/app_theme.dart';
 
@@ -55,9 +56,9 @@ class _AlarmsScreenState extends State<AlarmsScreen> {
   ];
 
   Future<void> _checkPermissions() async {
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (isAndroidDevice || isIOSDevice) {
       await Permission.notification.request();
-      if (Platform.isAndroid) {
+      if (isAndroidDevice) {
         await Permission.scheduleExactAlarm.request();
       }
     }

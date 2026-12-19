@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:alarm/alarm.dart';
 import 'dart:async';
 import 'theme/app_theme.dart';
+import 'utils/platform_info.dart';
 import 'data/app_repository.dart';
 import 'screens/splash_screen.dart';
 
@@ -211,7 +212,7 @@ Future<void> _initializePlatformServices() async {
     if (await Permission.notification.isDenied) {
       await Permission.notification.request();
     }
-    if (Platform.isAndroid) {
+    if (isAndroidDevice) {
       if (await Permission.scheduleExactAlarm.isDenied) {
         await Permission.scheduleExactAlarm.request();
       }

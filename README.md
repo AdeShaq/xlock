@@ -1,90 +1,132 @@
-# XLOCK App — Elite Personal Discipline & Life Mastery Platform
+# xLock
 
-**XLOCK** is an all-in-one, privacy-focused personal discipline, habit tracking, recovery shield, spiritual consecration, deep work focus, and physical maintenance application built with Flutter.
+**An offline-first personal discipline app for Android, built with Flutter.**
 
----
+xLock is a personal operating system for consistency. It is more than a habit tracker. It organises each day around four "pillars" (Focus, Faith, Body and an optional Recovery pillar), keeps a composite streak of days where every enabled pillar was completed, and drives the day with native alarms, hourly check-ins and a rule-based coaching engine. Everything stays on the device: there is no account, no login and no server.
 
-## 🌟 Comprehensive App Features List
+I built it for myself first, to replace willpower with systems, and I use it daily.
 
-### 1. 🧠 Mental Focus & Learning Hub
-- **Customizable Pomodoro Timers**: Built-in 15m, 25m, 30m, 45m, and 60m focus blocks with customizable incentive options.
-- **Intentionality Check-In**: Quick reflection modal to keep users locked in and avoid passive scrolling.
-- **Skill Mastery Commitments**: Track active learning skills, practice duration, consecutive day streaks, and daily practice toggling.
-- **Reading Tracker & Book Log**: Log reading sessions with minutes read, pages completed, and reflections.
-- **Dedicated Reading History Log**: View all past reading sessions with timestamps, book titles, and page counts.
-- **📚 Completed Books & Targets Library Archive**: Completed books are automatically archived into a permanent library with target records rather than cleared.
-
-### 2. ✝️ Faith & Spiritual Consecration
-- **Daily Scripture Connection**: Daily Scripture verses from KJV, NIV, NLT, ESV, and NKJV translations.
-- **Prayer & Connection Check-In**: Track morning/evening prayer, closeness status, obstacles, and private prayer notes.
-- **Custom Prayer Request Tracker**: Categorize requests by *Family, Healing, Purpose, Financial, Ministry, Guidance, Praise*, with answer status toggling.
-- **Live Faith Day Counter**: Auto-calculates active faith streak days when daily check-in criteria are fulfilled.
-- **Historical Spiritual Logs Timeline**: View logged spiritual records day-by-day with accurate timestamps.
-
-### 3. ⚡ Physical Discipline & Body Maintenance
-- **Pushup Rep Logger & 7-Day Chart**: Dedicated pushup tracking with +10, +25, +50 quick chips, custom rep input override (`setPushupReps`), 7-day progress bar chart, and history modal.
-- **Hand Grip Rep Logger**: Dedicated hand grip tracker with +10, +25, +50 quick chips and custom rep input override (`setHandGripReps`).
-- **Dumbbell, Squat & Abs Tracker**: Dedicated rep counters for strength training.
-- **Hydration Tracker**: Log water intake via 75cl bottles or sachets with target progress bars and hourly reminders (8 AM – 9 PM).
-- **Food & Nutrition Log**: Record daily meals with timestamped history.
-- **Custom Extra Metrics**: Create custom body trackers (e.g. Pullups, Plank, Jump Rope) with custom targets and units.
-- **Flexible Physical Completion Criteria**: Users who do not track pushups or hand grips can complete their Physical Pillar via morning routine, water intake, or custom physical activities.
-- **Enable / Disable Activity Toggles**: Easily toggle Pushup, Hand Grip, and Daily Rep tracking ON or OFF anytime, with settings saved across app restarts.
-
-### 4. 💼 Work, Ideas & Career Pipeline
-- **Daily Build Prompt Logger**: Capture daily core tasks, ideas, and answers to building prompts.
-- **Studio Voice Note Recorder**: Record voice memos with waveform display, in-app audio playback, and native device file sharing (`Share.shareXFiles`).
-- **Detailed Job Application Pipeline**: Track job applications by status (*Applied, Interview, Offer, Archived*), custom color tag chips (*Cyan, Red, Amber, Green, Purple*), salary expectations, recruiter contacts, follow-up dates, and notes.
-
-### 5. 🛡️ Recovery & Urge Freedom Shield
-- **Private Clean Day Streak Counter**: Track consecutive clean days with shield status visualization.
-- **3-Minute Urge-Surf Wave Timer**: Guided breathing wave timer to ride out cravings.
-- **🚨 Emergency Flee Alarm**: Rapid-access emergency escape button styled with today's selected theme mood accent color.
-- **Accountability Contact Integration**: One-touch call and SMS launcher for accountability partners.
-- **HALT Triggers Check-In**: Log HALT factors (*Hungry, Angry, Lonely, Tired*) and private recovery notes.
-- **🔥 Transcribed Freedom Declaration & Prayer**: Prominent faith declaration modal with an out-loud Text-To-Speech (TTS) audio reader for calm, majestic recitation.
-
-### 6. 📊 Dynamic Schedule & Daily Anchors
-- **Unified Timeline Sync**: Auto-aggregates focus skills, custom extra metrics, hourly water reminders, and custom interval reminders into today's timeline.
-- **7 Schedule Anchors**: Track Wake Up, Morning Routine, Work Start, Midday Check, Work End, Night Review, and Sleep Anchors.
-
-### 7. 🔔 Alarms & Reminders Hub
-- **Core Schedule Anchor Alarms**: Native alarm scheduling using the `alarm` package.
-- **Custom Interval Reminders**: Set recurring reminders at 15m, 30m, 60m, 120m, or custom minute intervals.
-- **Alarm Sound & Audio Trimming**: Test alarm audio in-app, select whole audio files, or crop specific start/end segments (in seconds) for alarm playback.
-- **Repeat Frequency Options**: Schedule alarms for **Daily**, **Weekdays (Mon-Fri)**, **Weekends (Sat-Sun)**, **Weekly**, or **Custom Days (Mon-Sun)**.
-- **Volume & Sound Control**: In-app master alarm volume slider and custom sound picker.
-
-### 8. 🔒 Security, Privacy & Data Portability
-- **Biometric / PIN App Lock**: Require Fingerprint, Face ID, or 4-digit PIN authentication upon app launch and resume.
-- **Private Vault Manager**: Store sensitive documents with category tags, file previews, and native file sharing out of the app.
-- **Encrypted Data Export & Restore**: Export all user logs, custom routines, vault file metadata, and settings into an encrypted JSON backup file and restore anytime.
-
-### 9. 🎨 Dynamic Multi-Theme Mood Engine
-- **Curated Theme Palettes**: Includes *Locked In*, *Calm Horizon*, *Deep Focus*, *Recovery Shield*, *Triumph Gold*, and *Obsidian* themes dynamically applied across all screens, cards, modals, and emergency overlays.
+**Live web demo:** https://adeshaq.github.io/xlock/
+(This is a preview of the UI. Alarms, notifications, focus lock, voice notes and home-screen widgets are Android features and do nothing in the browser.)
 
 ---
 
-## 🛠️ Architecture & Tech Stack
-- **Framework**: Flutter (Dart ^3.5.3)
-- **State Management**: `ChangeNotifier` + `AppRepository` pattern with reactive UI rebuilds
-- **Storage**: `SharedPreferences` with JSON serialization
-- **Native Audio & TTS**: `audioplayers` & `flutter_tts`
-- **Native Alarms & Notifications**: `alarm`, `flutter_local_notifications`, `timezone`
-- **Biometrics & Security**: `local_auth`
-- **Charts & UI**: `fl_chart`, `flutter_animate`, `lucide_icons`
+## Screenshots
+
+| Onboarding | Home | Focus |
+|---|---|---|
+| ![Onboarding](docs/screenshots/01-onboarding.webp) | ![Home dashboard](docs/screenshots/02-home.webp) | ![Focus pillar](docs/screenshots/03-focus.webp) |
+
+| Faith | Gym mode | Settings |
+|---|---|---|
+| ![Faith pillar](docs/screenshots/04-faith.webp) | ![Arena workout](docs/screenshots/05-workout.webp) | ![Settings](docs/screenshots/06-settings.webp) |
 
 ---
 
-## 🚀 Getting Started
+## Features
+
+### Home and streaks
+- **Composite streak:** a day counts as "locked in" only when every enabled pillar is complete. The home ring shows the streak and today's progress.
+- **To-do for tomorrow:** set nightly priorities with a "Plan tonight" flow, with a history of past to-dos.
+- **Coaching engine ("The Brain"):** rule-based coaching that reads the day's logs and tells you what to do next. It runs locally, with no AI service.
+- **Heatmap calendar, weekly reports, XP and milestone badges** (day 1 through day 365) with an unlock modal and confetti.
+- **Daily assessment and evening evaluation** prompts to close the day.
+
+### Focus pillar (mental)
+- Pomodoro timer with preset blocks from 5 to 60 minutes. On Android it can pin the app with kiosk mode so you can't switch away during a session.
+- Learning commitments with daily practice toggles and streaks.
+- A reading log and a library of completed books.
+
+### Faith pillar (spiritual)
+- Scheduled morning and evening prayer windows with one-tap logging.
+- A daily spiritual check-in (how the conversation with God went, what you felt, what's in the way) and a history timeline.
+- A faith streak counter and fasting tracking.
+
+### Body pillar (physical)
+- **Arena Workout (gym mode):** Push / Pull / Legs / Core / Forearms splits, per-exercise sets and rep ranges, progressive-overload targets, a rest timer, history, and exercise demo GIFs (loaded from public, key-less exercise databases, with bundled GIFs for offline use).
+- Rep counters for push-ups and hand grips, hydration tracking with reminders, a food log and custom metrics.
+
+### Recovery pillar (optional, off by default)
+- A clean-day streak, a 3-minute urge-surf breathing timer and HALT (Hungry, Angry, Lonely, Tired) check-ins.
+- An emergency "flee" overlay, a quick call or SMS to an accountability contact, and a declaration read aloud with text-to-speech.
+- Private voice notes recorded in-app.
+- Notification previews stay generic so nothing sensitive shows on the lock screen.
+
+### Schedule, alarms and reminders
+- Seven daily anchors (wake, morning routine, work start, midday, work end, night review, sleep) shown as a single timeline.
+- Native alarms (`alarm` package) that repeat daily, on weekdays, weekends, weekly or on custom days, with custom sounds and trimming.
+- Hourly check-in pulses, water reminders and custom interval reminders through local notifications. A WorkManager job keeps them in sync in the background.
+- A morning lockout overlay that holds you to the morning routine before the rest of the app opens.
+
+### Data and privacy
+- All data lives in on-device storage (`SharedPreferences`, JSON-serialised).
+- A personal vault for files, and JSON backup export and restore.
+- Each pillar can be switched on or off, and the navigation adapts to match.
+
+---
+
+## Tech stack
+
+| Area | Packages |
+|---|---|
+| Framework | Flutter, Dart `^3.5.3` |
+| State | `ChangeNotifier` with one `AppRepository` as the source of truth |
+| Storage | `shared_preferences`, `path_provider` |
+| Alarms and notifications | `alarm`, `flutter_local_notifications`, `timezone`, `flutter_timezone`, `workmanager` |
+| Device | `permission_handler`, `kiosk_mode`, `record`, `flutter_tts`, `audioplayers`, `url_launcher`, `share_plus`, `file_picker`, `open_filex` |
+| UI | `google_fonts`, `flutter_animate`, `fl_chart`, `table_calendar`, `flutter_svg` |
+| Network (optional) | `http` (key-less exercise demos from wger and a public GitHub exercise DB) |
+| Android | Kotlin `HomeWidgetProvider` widget layouts (`home_widget`) |
+
+```
+lib/
+  data/      AppRepository (state + persistence), coaching engine, workout split data
+  engine/    coach, gamification (XP), milestones, weekly reports, workout progression
+  models/    daily log, schedule, prayer, recovery, book, alarm, vault file, ...
+  screens/   home, focus, faith, body, workout, recovery, schedule, alarms, rewards, settings, ...
+  widgets/   ember ring, glass nav bar, heatmap, flee overlay, morning lockout, modals
+  utils/     date helpers, web-safe platform checks
+```
+
+---
+
+## Running it
+
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel, Dart 3.5+). For the full experience, use an Android device or emulator.
 
 ```bash
-# Get dependencies
+git clone https://github.com/AdeShaq/xlock.git
+cd xlock
 flutter pub get
 
-# Run on connected device / emulator
+# Android (full feature set)
 flutter run
 
-# Build release APK
+# Release APK
 flutter build apk --release
+
+# Web preview (UI only)
+flutter run -d chrome
+flutter build web --release --base-href /xlock/
 ```
+
+xLock needs no API keys or environment variables. `.env.example` explains this and is where variable names would go if a backend is ever added. Release signing uses the standard `android/key.properties` file, which is git-ignored.
+
+### Tests
+
+```bash
+flutter test
+```
+
+---
+
+## Status and known gaps
+
+- Version 7.7 is in daily personal use on Android. iOS builds have not been tested.
+- The Android home-screen widget layouts exist, but the Dart side doesn't push streak data to them yet.
+- The backup export is plain JSON, not encrypted. Keep exported files private.
+- The web build is a UI preview only. Mobile-only plugins are skipped or fail quietly in the browser.
+
+---
+
+Built by **Shadrach Adejare (XENO)** · [Portfolio](https://xenodesigns-portfolio.vercel.app)
