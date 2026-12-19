@@ -1,0 +1,90 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# ---- Secrets & credentials (never commit) ----
+.env
+.env.*
+!.env.example
+*.env
+**/key.properties
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.pem
+**/*.key
+**/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+*service-account*.json
+*serviceAccount*.json
+**/Flutter/ephemeral/
+
+# ---- Large binaries & release artifacts ----
+*.apk
+*.aab
+*.ipa
+PREVIOUS APK VERISONS/
+
+# ---- Personal notes / private data (kept local) ----
+SHADRACH USER IDEA, DATA & CONTEXT.md
+shadrach_xlock_schedule.json
+MY APP- WORKOUT SPLITS/
+
+# ---- Scratch / one-off scripts & backups ----
+temp_*.txt
+*_backup.dart
+*.dart.old
+build_method.txt
+fix_build.js
+patch.py
+refactor.js
+refactor.py
+replace_timeline.py
+water_refactor.js
+.agents/
+
+# Native build output
+**/build/
+**/.gradle/
+**/.cxx/

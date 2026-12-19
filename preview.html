@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lock In - Preview</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #0f1115;
+            --surface-color: rgba(255, 255, 255, 0.05);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent-primary: #C75233; /* Calm Red */
+            --accent-secondary: #D97941; /* Calm Orange */
+            --accent-tertiary: #E3A75B; /* Calm Yellow */
+            --glass-blur: blur(16px);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.15), transparent 40%);
+        }
+
+        .phone-mockup {
+            width: 375px;
+            height: 812px;
+            background-color: #000;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 10px #1f2937;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 40px 20px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .greeting {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .greeting span:first-child {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .greeting span:last-child {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .content {
+            flex: 1;
+            padding: 0 20px;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+
+        /* Hide scrollbar */
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .streak-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+        }
+
+        .streak-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 4px;
+            width: 65%;
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pillar-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .pillar-card:active {
+            transform: scale(0.95);
+        }
+
+        .pillar-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 1.2rem;
+        }
+        
+        .mental-icon { color: var(--accent-tertiary); }
+        .faith-icon { color: var(--accent-secondary); }
+        .body-icon { color: var(--accent-primary); }
+        .work-icon { color: var(--accent-secondary); }
+
+        .pillar-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .glass-navbar {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 65px;
+            background: rgba(20, 25, 35, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 35px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .nav-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .now-card {
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .now-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-primary);
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-mockup">
+        <!-- Header -->
+        <div class="header">
+            <div class="greeting">
+                <span>Good Afternoon,</span>
+                <span>Shadrach</span>
+            </div>
+            <div class="profile-pic">S</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content" id="main-content">
+            
+            <div class="card streak-card">
+                <div>
+                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.8);">Current Streak</div>
+                    <div class="streak-number">12 Days</div>
+                </div>
+                <div style="font-size: 2rem;">🔥</div>
+            </div>
+
+            <div class="card now-card">
+                <span class="now-tag">CURRENTLY SCHEDULED</span>
+                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 5px;">Work / Research / Build</div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">Lock In Block • Ends in 2h 15m</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 45%;"></div>
+                </div>
+            </div>
+
+            <div class="section-title">The Four Pillars</div>
+            <div class="pillar-grid">
+                <div class="pillar-card" onclick="alert('Navigating to Mental Focus: Pomodoro timers and clarity')">
+                    <div class="pillar-icon mental-icon">🧠</div>
+                    <div class="pillar-name">Mental Focus</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">25m Session</div>
+                </div>
+                
+                <div class="pillar-card" onclick="alert('Navigating to Spiritual Growth: Prayer log and verse of the day')">
+                    <div class="pillar-icon faith-icon">🙏</div>
+                    <div class="pillar-name">Spiritual</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Morning done</div>
+                </div>
+                
+                <div class="pillar-card" onclick="alert('Navigating to Physical Growth: Pushups and Hand grips tracking')">
+                    <div class="pillar-icon body-icon">💪</div>
+                    <div class="pillar-name">Physical</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Water: 2/4</div>
+                </div>
+                
+                <div class="pillar-card" onclick="alert('Navigating to Work & Ideas: Voice notes and job apps')">
+                    <div class="pillar-icon work-icon">💻</div>
+                    <div class="pillar-name">Work & Ideas</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Active now</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div style="font-size: 0.9rem; font-style: italic; color: var(--text-secondary); text-align: center;">
+                    "Consistency is not perfection, it is simply refusing to give up."
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Glass Navbar -->
+        <div class="glass-navbar">
+            <div class="nav-item active" id="nav-home">🏠</div>
+            <div class="nav-item">📈</div>
+            <div class="nav-item">⚙️</div>
+        </div>
+    </div>
+
+    <script>
+        let homeClickCount = 0;
+        let lastClickTime = 0;
+
+        document.getElementById('nav-home').addEventListener('click', function() {
+            const currentTime = new Date().getTime();
+            
+            if (currentTime - lastClickTime < 500) {
+                homeClickCount++;
+            } else {
+                homeClickCount = 1;
+            }
+            
+            lastClickTime = currentTime;
+
+            if (homeClickCount === 3) {
+                alert("🔒 Triple tap detected! Opening Private Recovery Layer PIN Setup/Unlock...");
+                homeClickCount = 0;
+            }
+        });
+    </script>
+</body>
+</html>
