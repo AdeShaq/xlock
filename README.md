@@ -4,7 +4,7 @@
 
 xLock is a personal operating system for consistency. It is more than a habit tracker. It organises each day around four "pillars" (Focus, Faith, Body and an optional Recovery pillar), keeps a composite streak of days where every enabled pillar was completed, and drives the day with native alarms, hourly check-ins and a rule-based coaching engine. Everything stays on the device: there is no account, no login and no server.
 
-I built it for myself first, to replace willpower with systems, and I use it daily.
+I built it for myself first, to replace willpower with systems.
 
 **Live web demo:** https://adeshaq.github.io/xlock/
 (This is a preview of the UI. Alarms, notifications, focus lock, voice notes and home-screen widgets are Android features and do nothing in the browser.)
@@ -122,7 +122,7 @@ flutter test
 
 ## Status and known gaps
 
-- Version 7.7 is in daily personal use on Android. iOS builds have not been tested.
+- Version 7.7 runs on Android. iOS builds have not been tested.
 - The Android home-screen widget layouts exist, but the Dart side doesn't push streak data to them yet.
 - The backup export is plain JSON, not encrypted. Keep exported files private.
 - The web build is a UI preview only. Mobile-only plugins are skipped or fail quietly in the browser.
