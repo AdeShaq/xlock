@@ -17,11 +17,16 @@ class AppWidgetProvider : HomeWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_layout).apply {
                 val mental = widgetData.getInt("mentalStreak", 0)
                 val spiritual = widgetData.getInt("spiritualStreak", 0)
-                val recovery = widgetData.getInt("recoveryStreak", 0)
+                // The app removes this key while recovery is locked with a PIN.
+                val recovery = if (widgetData.contains("recoveryStreak")) {
+                    widgetData.getInt("recoveryStreak", 0).toString()
+                } else {
+                    "–"
+                }
 
                 setTextViewText(R.id.streak_mental, mental.toString())
                 setTextViewText(R.id.streak_spiritual, spiritual.toString())
-                setTextViewText(R.id.streak_recovery, recovery.toString())
+                setTextViewText(R.id.streak_recovery, recovery)
             }
             appWidgetManager.updateAppWidget(widgetId, views)
         }

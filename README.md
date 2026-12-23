@@ -76,7 +76,7 @@ I built it for myself first, to replace willpower with systems.
 | Device | `permission_handler`, `kiosk_mode`, `record`, `flutter_tts`, `audioplayers`, `url_launcher`, `share_plus`, `file_picker`, `open_filex` |
 | UI | `google_fonts`, `flutter_animate`, `fl_chart`, `table_calendar`, `flutter_svg` |
 | Network (optional) | `http` (key-less exercise demos from wger and a public GitHub exercise DB) |
-| Android | Kotlin `HomeWidgetProvider` widget layouts (`home_widget`) |
+| Android | Kotlin `HomeWidgetProvider` widgets, fed from Dart by `HomeWidgetSync` (`home_widget`) |
 
 ```
 lib/
@@ -85,6 +85,7 @@ lib/
   models/    daily log, schedule, prayer, recovery, book, alarm, vault file, ...
   screens/   home, focus, faith, body, workout, recovery, schedule, alarms, rewards, settings, ...
   widgets/   ember ring, glass nav bar, heatmap, flee overlay, morning lockout, modals
+  services/  home-screen widget sync
   utils/     date helpers, web-safe platform checks
 ```
 
@@ -123,7 +124,6 @@ flutter test
 ## Status and known gaps
 
 - Version 7.7 runs on Android. iOS builds have not been tested.
-- The Android home-screen widget layouts exist, but the Dart side doesn't push streak data to them yet.
 - The backup export is plain JSON, not encrypted. Keep exported files private.
 - The web build is a UI preview only. Mobile-only plugins are skipped or fail quietly in the browser.
 
