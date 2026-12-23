@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../theme/app_theme.dart';
 import '../data/app_repository.dart';
+import '../widgets/backup_passphrase_dialog.dart';
 import 'alarms_screen.dart';
 
 // ─── Unified Timeline Entry ───────────────────────────────────────────────────
@@ -451,8 +452,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             if (res != null && res.files.single.path != null) {
                               final file = File(res.files.single.path!);
                               final content = await file.readAsString();
-                              final success = widget.repository.restoreFromBackupJson(content);
-                              if (success) {
+                              if (!context.mounted) return;
+                              final success = await restoreBackupContent(context, widget.repository, content);
+                              if (success == true) {
                                 widget.repository.saveAll();
                                 if (mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(

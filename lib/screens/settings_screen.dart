@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import '../theme/app_theme.dart';
 import '../data/app_repository.dart';
+import '../widgets/backup_passphrase_dialog.dart';
 import 'alarms_screen.dart';
 import 'help_guide_screen.dart';
 import 'onboarding_screen.dart';
@@ -27,11 +28,13 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _exportBackup() async {
+    final backup = await showEncryptBackupDialog(context, widget.repository);
+    if (backup == null || !mounted) return;
+
     try {
-      final jsonStr = widget.repository.exportEncryptedBackup();
       final dateStr = widget.repository.todayString.replaceAll('-', '_');
       final fileName = 'xlock_backup_$dateStr.json';
-      final bytes = Uint8List.fromList(utf8.encode(jsonStr));
+      final bytes = Uint8List.fromList(utf8.encode(backup));
 
       // 1. Try native FilePicker.platform.saveFile so user directly chooses Downloads or device folder
       String? savedPath;
@@ -90,10 +93,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       }
     } catch (e) {
-      final jsonStr = widget.repository.exportEncryptedBackup();
       final box = context.findRenderObject() as RenderBox?;
       final origin = box != null ? (box.localToGlobal(Offset.zero) & box.size) : null;
-      await Share.share(jsonStr, subject: 'XLOCK Backup', sharePositionOrigin: origin);
+      await Share.share(backup, subject: 'XLOCK Backup', sharePositionOrigin: origin);
     }
   }
 
@@ -144,9 +146,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           content = await File(pickedFile.path!).readAsString();
         }
 
-        if (content.trim().isNotEmpty) {
-          final success = await widget.repository.restoreFromBackupJson(content);
-          if (mounted) {
+        if (content.trim().isNotEmpty && mounted) {
+          final success = await restoreBackupContent(context, widget.repository, content);
+          if (mounted && success != null) {
             if (success) {
               showDialog(
                 context: context,
@@ -583,7 +585,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Text('Encrypted JSON Export & Restore', style: AppTypography.title(size: 15)),
                     const SizedBox(height: 6),
-                    Text('Export all logs, custom routines, vault file metadata, and private recovery data right now to save or share locally.', style: AppTypography.body(size: 13, color: AppColors.textMuted)),
+                    Text('Export all logs, custom routines, vault file metadata, and private recovery data right now to save or share locally. Exports are encrypted with a passphrase you choose. A lost passphrase cannot be recovered.', style: AppTypography.body(size: 13, color: AppColors.textMuted)),
                     const SizedBox(height: 18),
                     Row(
                       children: [

@@ -20,6 +20,7 @@ import '../models/custom_daily_log.dart';
 import '../models/custom_alarm.dart';
 import '../models/workout_models.dart';
 import '../theme/mood_theme.dart';
+import 'backup_crypto.dart';
 import 'coaching_engine.dart';
 
 class AppRepository extends ChangeNotifier {
@@ -883,7 +884,7 @@ class AppRepository extends ChangeNotifier {
   }
 
   // Backup and Restore
-  String exportEncryptedBackup() {
+  Future<String> exportEncryptedBackup(String passphrase) {
     final map = {
       'version': '4.0',
       'owner': profile.name,
@@ -898,9 +899,10 @@ class AppRepository extends ChangeNotifier {
       'vaultFiles': vaultFiles.map((v) => v.toJson()).toList(),
       'recoveryHistory': recoveryHistory.map((r) => r.toJson()).toList(),
     };
-    return jsonEncode(map);
+    return BackupCrypto.encrypt(jsonEncode(map), passphrase);
   }
 
+  /// Takes the backup's plain JSON. Encrypted files go through [BackupCrypto.decrypt] first.
   bool restoreFromBackupJson(String jsonStr) {
     try {
       final map = jsonDecode(jsonStr);
