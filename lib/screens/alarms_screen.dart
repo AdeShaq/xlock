@@ -663,6 +663,13 @@ class _AlarmsScreenState extends State<AlarmsScreen> {
             tooltip: 'Test 30-Min Morning Lockout',
             onPressed: () {
               widget.repository.triggerMorningLockout(true, durationMinutes: 30);
+              if (widget.repository.isMorningLockoutActive) {
+                Navigator.popUntil(context, (route) => route.isFirst);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Morning routine is already logged today, so the lockout will not start.')),
+                );
+              }
             },
           ),
           IconButton(

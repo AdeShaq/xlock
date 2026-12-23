@@ -437,6 +437,8 @@ class AppRepository extends ChangeNotifier {
 
     // Sync all alarms, reminders, hydration, and pillar nudges with device
     if (!isBackground) {
+      _morningLockoutEnd = DateTime.tryParse(prefs.getString('morningLockoutEnd') ?? '');
+      _settleMorningLockout();
       try {
         syncAllAlarmsAndReminders();
       } catch (_) {}
@@ -934,9 +936,40 @@ class AppRepository extends ChangeNotifier {
 
   bool gymModeEnabled = true;
 
-  void triggerMorningLockout(bool active, {int? durationMinutes}) {}
-  String? get morningLockoutEndTimeStr => null;
-  void toggleMorningRoutineLogged() {}
+  DateTime? _morningLockoutEnd;
+  bool get isMorningLockoutActive => _morningLockoutEnd != null;
+  String? get morningLockoutEndTimeStr => _morningLockoutEnd?.toIso8601String();
+
+  /// Starts or ends the lockout. It does not start once today's routine is logged.
+  void triggerMorningLockout(bool active, {int? durationMinutes}) {
+    if (active && todayLog.morningRoutineLogged) return;
+    _morningLockoutEnd = active ? DateTime.now().add(Duration(minutes: durationMinutes ?? 30)) : null;
+    if (active) {
+      _prefs?.setString('morningLockoutEnd', morningLockoutEndTimeStr!);
+    } else {
+      _prefs?.remove('morningLockoutEnd');
+    }
+    notifyListeners();
+  }
+
+  /// Closes a lockout that ran out while the app was closed or in the background.
+  /// Waiting it out logs the routine, but only for the day it ended on.
+  void _settleMorningLockout() {
+    final end = _morningLockoutEnd;
+    if (end == null) return;
+    final log = todayLog;
+    if (!log.morningRoutineLogged) {
+      if (end.isAfter(DateTime.now())) return;
+      if (_formatDate(end) == todayString) toggleMorningRoutineLogged();
+    }
+    triggerMorningLockout(false);
+  }
+
+  void toggleMorningRoutineLogged() {
+    todayLog.morningRoutineLogged = !todayLog.morningRoutineLogged;
+    _saveAll();
+    notifyListeners();
+  }
   
   // Null until the user picks one. Kept out of the schedule JSON so it is not
   // written to exported backups.
@@ -1782,10 +1815,10 @@ class AppRepository extends ChangeNotifier {
   }
   void checkDayOnResume() {
     checkDayTransition();
+    _settleMorningLockout();
     notifyListeners();
   }
   void deactivateWorkOvertime() {}
-  bool get isMorningLockoutActive => false;
 
   void setTodayMood(dynamic mood) {
     todayLog.mood = mood?.toString();
@@ -3409,6 +3442,7 @@ class AppRepository extends ChangeNotifier {
     _lastEvaluationDate = null;
     _lastActiveDate = null;
     _morningUnlockPin = null;
+    _morningLockoutEnd = null;
     hasSeenOnboarding = false;
     currentStreak = 0;
     spiritualStreak = 0;
