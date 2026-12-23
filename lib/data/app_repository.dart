@@ -369,6 +369,7 @@ class AppRepository extends ChangeNotifier {
 
     // Load recovery security
     _recoveryLockedWithPin = prefs.getBool('recoveryLockedWithPin') ?? false;
+    _morningUnlockPin = prefs.getString('morningUnlockPin');
 
     // Load weekly reports
     _hasUnreadWeeklyReport = prefs.getBool('hasUnreadWeeklyReport') ?? false;
@@ -937,7 +938,20 @@ class AppRepository extends ChangeNotifier {
   String? get morningLockoutEndTimeStr => null;
   void toggleMorningRoutineLogged() {}
   
-  String get vaultPin => '2026';
+  // Null until the user picks one. Kept out of the schedule JSON so it is not
+  // written to exported backups.
+  String? _morningUnlockPin;
+  bool get hasMorningUnlockPin => _morningUnlockPin != null;
+
+  static bool isValidPin(String pin) => RegExp(r'^\d{4}$').hasMatch(pin);
+
+  void setMorningUnlockPin(String newPin) {
+    _morningUnlockPin = newPin;
+    _prefs?.setString('morningUnlockPin', newPin);
+    notifyListeners();
+  }
+
+  bool checkMorningUnlockPin(String pin) => hasMorningUnlockPin && pin == _morningUnlockPin;
 
   final Map<String, String> _customPillarTitles = {};
 
@@ -3394,6 +3408,7 @@ class AppRepository extends ChangeNotifier {
     await _prefs?.clear();
     _lastEvaluationDate = null;
     _lastActiveDate = null;
+    _morningUnlockPin = null;
     hasSeenOnboarding = false;
     currentStreak = 0;
     spiritualStreak = 0;
