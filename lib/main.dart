@@ -12,6 +12,7 @@ import 'theme/app_theme.dart';
 import 'utils/platform_info.dart';
 import 'data/app_repository.dart';
 import 'screens/splash_screen.dart';
+import 'services/home_widget_sync.dart';
 
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,6 +53,7 @@ void callbackDispatcher() {
 
       final repo = AppRepository();
       await repo.init(isBackground: true).timeout(const Duration(seconds: 5));
+      await HomeWidgetSync(repo).sync();
       // syncImmediately: false prevents headless background isolate from invoking uninitialized native Alarm methods
       repo.setNotificationsPlugin(flutterLocalNotificationsPlugin, syncImmediately: false);
       await repo.performBackgroundWork();
@@ -176,6 +178,8 @@ void main() {
     } catch (e) {
       debugPrint("Repository init error: $e");
     }
+
+    HomeWidgetSync(repository).start();
 
     // Check if launched by tapping an activity notification
     try {

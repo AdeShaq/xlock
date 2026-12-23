@@ -1925,6 +1925,30 @@ class AppRepository extends ChangeNotifier {
     return streak;
   }
 
+  /// Like [getDailyLogForDate], but never adds a blank log to the history.
+  DailyLog? _existingLog(String dateStr) {
+    for (final log in dailyHistory) {
+      if (log.dateString == dateStr) return log;
+    }
+    return null;
+  }
+
+  /// Consecutive days with the focus pillar done. Today only counts once it is
+  /// done, and does not break the streak before then.
+  int getMentalStreak() {
+    int streak = 0;
+    final now = DateTime.now();
+    for (int i = 0; i < 365; i++) {
+      final day = _formatDate(DateTime(now.year, now.month, now.day - i));
+      if (_existingLog(day)?.isPillarsCompleted(const ['focus']) ?? false) {
+        streak++;
+      } else if (i > 0) {
+        break;
+      }
+    }
+    return streak;
+  }
+
   int getSpiritualStreak() {
     int streak = 0;
     final now = DateTime.now();
@@ -1932,8 +1956,7 @@ class AppRepository extends ChangeNotifier {
       final d = now.subtract(Duration(days: i));
       final dStr = DateFormat('yyyy-MM-dd').format(d);
       final bool hasSpiritualLog = spiritualHistory.any((s) => s.dateString == dStr);
-      final DailyLog dLog = getDailyLogForDate(dStr);
-      final bool hasFaith = dLog.spiritualCheckIn || hasSpiritualLog;
+      final bool hasFaith = (_existingLog(dStr)?.spiritualCheckIn ?? false) || hasSpiritualLog;
 
       if (hasFaith) {
         streak++;
