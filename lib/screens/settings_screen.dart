@@ -196,8 +196,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _showChangePinDialog() {
-    final pinController = TextEditingController(text: widget.repository.recoveryPin);
+  void _showChangePinDialog({
+    required String title,
+    required String description,
+    required String savedMessage,
+    required void Function(String pin) onSave,
+    String initialPin = '',
+  }) {
+    final pinController = TextEditingController(text: initialPin);
     String? errorText;
 
     showDialog(
@@ -207,13 +213,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return AlertDialog(
             backgroundColor: AppColors.surfaceElevated,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: Text('SET RECOVERY 4-DIGIT PIN', style: AppTypography.mono(size: 15, color: Colors.white).copyWith(fontWeight: FontWeight.bold)),
+            title: Text(title, style: AppTypography.mono(size: 15, color: Colors.white).copyWith(fontWeight: FontWeight.bold)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Enter a 4-digit code required to unlock and access the private recovery layer.',
+                  description,
                   style: AppTypography.body(size: 13, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 16),
@@ -250,14 +256,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 onPressed: () {
                   final pin = pinController.text.trim();
-                  if (pin.length != 4 || !RegExp(r'^\d{4}$').hasMatch(pin)) {
+                  if (!AppRepository.isValidPin(pin)) {
                     setDialogState(() => errorText = 'PIN must be exactly 4 digits');
                     return;
                   }
-                  widget.repository.setRecoveryPin(pin);
+                  onSave(pin);
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Recovery PIN updated successfully')),
+                    SnackBar(content: Text(savedMessage)),
                   );
                   setState(() {});
                 },
@@ -269,6 +275,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
+  void _showRecoveryPinDialog() => _showChangePinDialog(
+        title: 'SET RECOVERY 4-DIGIT PIN',
+        description: 'Enter a 4-digit code required to unlock and access the private recovery layer.',
+        savedMessage: 'Recovery PIN updated successfully',
+        onSave: widget.repository.setRecoveryPin,
+        initialPin: widget.repository.recoveryPin,
+      );
+
+  void _showMorningPinDialog() => _showChangePinDialog(
+        title: 'SET MORNING UNLOCK PIN',
+        description: 'Enter a 4-digit code required to end the Morning Phone Lockout early.',
+        savedMessage: 'Morning unlock PIN updated successfully',
+        onSave: widget.repository.setMorningUnlockPin,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -494,6 +515,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildTimeRow('Morning Wake Anchor', sched.wakeTime, (newTime) => setState(() => sched.wakeTime = newTime)),
                     Divider(color: AppColors.surfaceElevated),
                     _buildTimeRow('Evening Prayer Window Start', sched.prayerTime, (newTime) => setState(() => sched.prayerTime = newTime)),
+                    Divider(color: AppColors.surfaceElevated),
+                    _buildPinRow('Morning Unlock PIN', widget.repository.hasMorningUnlockPin, _showMorningPinDialog),
                   ],
                 ),
               ),
@@ -519,31 +542,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     if (widget.repository.recoveryLockedWithPin) ...[
                       Divider(color: AppColors.surfaceElevated),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Security PIN Protection', style: AppTypography.title(size: 14)),
-                                Text('Active PIN: ••••', style: AppTypography.mono(size: 12, color: AppColors.textMuted)),
-                              ],
-                            ),
-                            ElevatedButton(
-                              onPressed: _showChangePinDialog,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: Text('Change PIN', style: AppTypography.title(size: 12, color: Colors.black)),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildPinRow('Security PIN Protection', true, _showRecoveryPinDialog),
                     ],
                     Divider(color: AppColors.surfaceElevated),
                     const SizedBox(height: 6),
@@ -720,6 +719,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: value,
             activeColor: AppColors.ember,
             onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPinRow(String title, bool isSet, VoidCallback onPressed) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: AppTypography.title(size: 14)),
+              Text(isSet ? 'Active PIN: ••••' : 'Not set', style: AppTypography.mono(size: 12, color: AppColors.textMuted)),
+            ],
+          ),
+          ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(isSet ? 'Change PIN' : 'Set PIN', style: AppTypography.title(size: 12, color: Colors.black)),
           ),
         ],
       ),

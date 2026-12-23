@@ -93,6 +93,8 @@ class _MorningLockoutOverlayState extends State<MorningLockoutOverlay> {
 
   void _showEmergencyOverrideDialog() {
     final pinCtrl = TextEditingController();
+    // Users who never set a PIN choose one here, so nobody is stuck behind the lockout.
+    final isNewPin = !widget.repository.hasMorningUnlockPin;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -102,7 +104,7 @@ class _MorningLockoutOverlayState extends State<MorningLockoutOverlay> {
           children: [
             Icon(Icons.shield, color: AppColors.calmOrange, size: 22),
             SizedBox(width: 8),
-            Text('EMERGENCY PIN OVERRIDE', style: AppTypography.title(size: 15)),
+            Text(isNewPin ? 'SET MORNING UNLOCK PIN' : 'EMERGENCY PIN OVERRIDE', style: AppTypography.title(size: 15)),
           ],
         ),
         content: Column(
@@ -110,7 +112,9 @@ class _MorningLockoutOverlayState extends State<MorningLockoutOverlay> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Enter your 4-digit Vault Security PIN to disarm Morning Phone Lockout early.',
+              isNewPin
+                  ? 'You have not set a PIN yet. Choose a 4-digit PIN to disarm Morning Phone Lockout now. You will need it next time.'
+                  : 'Enter your 4-digit Morning Unlock PIN to disarm Morning Phone Lockout early.',
               style: AppTypography.body(size: 13, color: AppColors.textMuted),
             ),
             SizedBox(height: 16),
@@ -140,17 +144,20 @@ class _MorningLockoutOverlayState extends State<MorningLockoutOverlay> {
           ElevatedButton(
             onPressed: () {
               final pin = pinCtrl.text.trim();
-              if (pin == widget.repository.vaultPin || pin == '2026') {
+              if (isNewPin && AppRepository.isValidPin(pin)) {
+                widget.repository.setMorningUnlockPin(pin);
+              }
+              if (widget.repository.checkMorningUnlockPin(pin)) {
                 Navigator.pop(ctx);
                 widget.repository.triggerMorningLockout(false);
               } else {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(content: Text('Incorrect Security PIN')),
+                  SnackBar(content: Text(isNewPin ? 'PIN must be exactly 4 digits' : 'Incorrect Morning Unlock PIN')),
                 );
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.calmOrange),
-            child: Text('Disarm Lockout', style: AppTypography.title(size: 14, color: Colors.black)),
+            child: Text(isNewPin ? 'Save & Disarm' : 'Disarm Lockout', style: AppTypography.title(size: 14, color: Colors.black)),
           ),
         ],
       ),
