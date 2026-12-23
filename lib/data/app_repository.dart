@@ -905,11 +905,40 @@ class AppRepository extends ChangeNotifier {
     try {
       final map = jsonDecode(jsonStr);
       if (map['version'] != '4.0') return false;
-      currentStreak = map['currentStreak'] ?? currentStreak;
-      spiritualStreak = map['spiritualStreak'] ?? spiritualStreak;
-      recoveryCleanStreak = map['recoveryCleanStreak'] ?? recoveryCleanStreak;
-      if (map['profile'] != null) profile = UserProfile.fromJson(map['profile']);
-      if (map['schedule'] != null) schedule = ScheduleConfig.fromJson(map['schedule']);
+
+      // Read everything before changing anything, so a damaged file has no effect.
+      List<T>? readList<T>(String key, T Function(Map<String, dynamic>) fromJson) =>
+          (map[key] as List?)?.map((item) => fromJson(item as Map<String, dynamic>)).toList();
+      final int newCurrentStreak = map['currentStreak'] ?? currentStreak;
+      final int newSpiritualStreak = map['spiritualStreak'] ?? spiritualStreak;
+      final int newRecoveryStreak = map['recoveryCleanStreak'] ?? recoveryCleanStreak;
+      final newProfile = map['profile'] != null ? UserProfile.fromJson(map['profile']) : profile;
+      final newSchedule = map['schedule'] != null ? ScheduleConfig.fromJson(map['schedule']) : schedule;
+      final newRoutine = readList('morningRoutine', MorningRoutineItem.fromJson) ?? morningRoutine;
+      final backupDays = readList('dailyHistory', DailyLog.fromJson) ?? [];
+      final backupRecovery = readList('recoveryHistory', RecoveryLogEntry.fromJson) ?? [];
+      final backupVault = readList('vaultFiles', VaultFileItem.fromJson) ?? [];
+      final isFromToday = map['exportDate']?.toString().startsWith(todayString) ?? false;
+
+      currentStreak = newCurrentStreak;
+      spiritualStreak = newSpiritualStreak;
+      recoveryCleanStreak = newRecoveryStreak;
+      profile = newProfile;
+      schedule = newSchedule;
+      morningRoutine = newRoutine;
+      if (map['morningRoutine'] != null && !isFromToday) {
+        // Another day's ticks and reps don't count for today.
+        for (final item in morningRoutine) {
+          item.isCompleted = false;
+          item.currentReps = 0;
+        }
+      }
+      // The backup wins for days and files it contains; anything else on this device stays.
+      dailyHistory = _mergeBackup(backupDays, dailyHistory, (d) => d.dateString)
+        ..sort((a, b) => a.dateString.compareTo(b.dateString));
+      recoveryHistory = _mergeBackup(backupRecovery, recoveryHistory, (r) => r.dateString)
+        ..sort((a, b) => b.dateString.compareTo(a.dateString));
+      vaultFiles = _mergeBackup(backupVault, vaultFiles, (v) => v.id);
       _saveAll();
       return true;
     } catch (_) {
@@ -917,6 +946,10 @@ class AppRepository extends ChangeNotifier {
     }
   }
 
+  List<T> _mergeBackup<T>(List<T> backup, List<T> current, String Function(T) keyOf) {
+    final backupKeys = backup.map(keyOf).toSet();
+    return [...backup, ...current.where((item) => !backupKeys.contains(keyOf(item)))];
+  }
 
   void restartOnboarding() {
     hasSeenOnboarding = false;

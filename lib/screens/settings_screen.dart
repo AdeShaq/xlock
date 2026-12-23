@@ -161,7 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   content: Text(
-                    'All your daily history, recovery streaks, alarms, custom logs, and profile have been successfully restored.',
+                    'Your streaks, profile, schedule, morning routine, daily and recovery history, and vault file list have been restored.',
                     style: AppTypography.body(size: 13, color: Colors.white70),
                   ),
                   actions: [
