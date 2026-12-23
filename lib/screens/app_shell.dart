@@ -205,7 +205,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   if (isWakeUpAlarm) {
                     widget.repository.triggerMorningLockout(true, durationMinutes: 30);
                   }
-                  if (mounted) Navigator.pop(context);
+                  if (mounted) {
+                    if (isWakeUpAlarm && widget.repository.isMorningLockoutActive) {
+                      // The lockout sits on the first screen, so close anything open above it.
+                      Navigator.popUntil(context, (route) => route.isFirst);
+                    } else {
+                      Navigator.pop(context);
+                    }
+                  }
 
                   final details = widget.repository.getScheduleItemDetailsForAlarm(settings.id, settings.notificationSettings.title);
                   final desc = (details != null && details['description']?.isNotEmpty == true)
@@ -465,12 +472,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               },
             ),
           ),
-        if (widget.repository.isMorningLockoutActive)
-          Positioned.fill(
-            child: MorningLockoutOverlay(
-              repository: widget.repository,
-            ),
-          ),
       ],
     );
 
@@ -498,10 +499,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         SystemNavigator.pop();
       },
       child: Scaffold(
-        body: PageView(
+        body: Stack(
           children: [
-            mainApp,
-            ScheduleScreen(repository: widget.repository),
+            PageView(
+              children: [
+                mainApp,
+                ScheduleScreen(repository: widget.repository),
+              ],
+            ),
+            if (widget.repository.isMorningLockoutActive)
+              Positioned.fill(
+                child: MorningLockoutOverlay(
+                  repository: widget.repository,
+                ),
+              ),
           ],
         ),
       ),

@@ -177,148 +177,153 @@ class _MorningLockoutOverlayState extends State<MorningLockoutOverlay> {
       child: Scaffold(
         backgroundColor: const Color(0xFF0A0A0E),
         body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Header
-                Column(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight - 40),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.calmOrange.withOpacity(0.18),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.calmOrange.withOpacity(0.3),
-                            blurRadius: 20,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Icon(Icons.wb_sunny_outlined, color: AppColors.calmOrange, size: 36),
-                    ),
-                    SizedBox(height: 16),
-                    Text(
-                      '🌅 MORNING PHONE LOCKOUT',
-                      style: AppTypography.mono(size: 12, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold, letterSpacing: 1.5),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Disconnect from screen distractions for 30 minutes. Consecrate your morning.',
-                      style: AppTypography.body(size: 14, color: AppColors.textMuted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-
-                // Countdown Timer Display
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-                  decoration: AppTheme.innerGlowDecoration(
-                    glowColor: AppColors.calmOrange,
-                    borderRadius: 24,
-                    bgColor: const Color(0xFF14141E),
-                    borderWidth: 2,
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        _formatTimer(_secondsRemaining),
-                        style: AppTypography.mono(size: 48, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold, letterSpacing: 4),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'LOCKOUT TIMER REMAINING',
-                        style: AppTypography.mono(size: 10, color: AppColors.textMuted).copyWith(letterSpacing: 1.2),
-                      ),
-                    ],
-                  ),
-                ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 2000.ms, color: AppColors.calmOrange.withOpacity(0.15)),
-
-                // Morning Consecration Guidance Checklist
-                Container(
-                  padding: EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF14141E),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.surfaceElevated),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('MORNING CONSECRATION CHECKLIST', style: AppTypography.mono(size: 11, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold)),
-                      SizedBox(height: 12),
-                      _buildCheckItem('💧 Drink a full glass of salt water'),
-                      _buildCheckItem('🧘 5 minutes of quiet prayer & scripture'),
-                      _buildCheckItem('🏋️ Complete your pushup & hand grip reps'),
-                      _buildCheckItem('🌅 Step outside for natural light & fresh air'),
-                      SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (ctx) => ScheduleScreen(repository: widget.repository)),
-                            );
-                          },
-                          icon: Icon(Icons.calendar_today, color: Colors.black, size: 18),
-                          label: Text('Start Routine', style: AppTypography.title(size: 13, color: Colors.black)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.calmOrange,
-                            padding: EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Action Buttons: Phone Call, SMS, Emergency Override
-                Column(
-                  children: [
-                    Row(
+                    // Header
+                    Column(
                       children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: _makeCall,
-                            icon: Icon(Icons.phone, color: Colors.black, size: 20),
-                            label: Text('Phone Call', style: AppTypography.title(size: 13, color: Colors.black)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.calmOrange,
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
+                        Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.calmOrange.withOpacity(0.18),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.calmOrange.withOpacity(0.3),
+                                blurRadius: 20,
+                                spreadRadius: 2,
+                              ),
+                            ],
                           ),
+                          child: Icon(Icons.wb_sunny_outlined, color: AppColors.calmOrange, size: 36),
                         ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _sendSms,
-                            icon: Icon(Icons.message, color: AppColors.calmOrange, size: 20),
-                            label: Text('Send SMS', style: AppTypography.title(size: 13, color: AppColors.calmOrange)),
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: AppColors.calmOrange, width: 1.5),
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
+                        SizedBox(height: 16),
+                        Text(
+                          '🌅 MORNING PHONE LOCKOUT',
+                          style: AppTypography.mono(size: 12, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold, letterSpacing: 1.5),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Disconnect from screen distractions for 30 minutes. Consecrate your morning.',
+                          style: AppTypography.body(size: 14, color: AppColors.textMuted),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
-                    SizedBox(height: 10),
-                    TextButton.icon(
-                      onPressed: _showEmergencyOverrideDialog,
-                      icon: Icon(Icons.lock_open, color: AppColors.textMuted, size: 16),
-                      label: Text('Emergency PIN Override', style: AppTypography.mono(size: 11, color: AppColors.textMuted)),
+
+                    // Countdown Timer Display
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+                      decoration: AppTheme.innerGlowDecoration(
+                        glowColor: AppColors.calmOrange,
+                        borderRadius: 24,
+                        bgColor: const Color(0xFF14141E),
+                        borderWidth: 2,
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            _formatTimer(_secondsRemaining),
+                            style: AppTypography.mono(size: 48, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold, letterSpacing: 4),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'LOCKOUT TIMER REMAINING',
+                            style: AppTypography.mono(size: 10, color: AppColors.textMuted).copyWith(letterSpacing: 1.2),
+                          ),
+                        ],
+                      ),
+                    ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 2000.ms, color: AppColors.calmOrange.withOpacity(0.15)),
+
+                    // Morning Consecration Guidance Checklist
+                    Container(
+                      padding: EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF14141E),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.surfaceElevated),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('MORNING CONSECRATION CHECKLIST', style: AppTypography.mono(size: 11, color: AppColors.calmOrange).copyWith(fontWeight: FontWeight.bold)),
+                          SizedBox(height: 12),
+                          _buildCheckItem('💧 Drink a full glass of salt water'),
+                          _buildCheckItem('🧘 5 minutes of quiet prayer & scripture'),
+                          _buildCheckItem('🏋️ Complete your pushup & hand grip reps'),
+                          _buildCheckItem('🌅 Step outside for natural light & fresh air'),
+                          SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (ctx) => ScheduleScreen(repository: widget.repository)),
+                                );
+                              },
+                              icon: Icon(Icons.calendar_today, color: Colors.black, size: 18),
+                              label: Text('Start Routine', style: AppTypography.title(size: 13, color: Colors.black)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.calmOrange,
+                                padding: EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Action Buttons: Phone Call, SMS, Emergency Override
+                    Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: _makeCall,
+                                icon: Icon(Icons.phone, color: Colors.black, size: 20),
+                                label: Text('Phone Call', style: AppTypography.title(size: 13, color: Colors.black)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.calmOrange,
+                                  padding: EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _sendSms,
+                                icon: Icon(Icons.message, color: AppColors.calmOrange, size: 20),
+                                label: Text('Send SMS', style: AppTypography.title(size: 13, color: AppColors.calmOrange)),
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: AppColors.calmOrange, width: 1.5),
+                                  padding: EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 10),
+                        TextButton.icon(
+                          onPressed: _showEmergencyOverrideDialog,
+                          icon: Icon(Icons.lock_open, color: AppColors.textMuted, size: 16),
+                          label: Text('Emergency PIN Override', style: AppTypography.mono(size: 11, color: AppColors.textMuted)),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

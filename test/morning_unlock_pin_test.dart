@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +55,8 @@ void main() {
     await reloaded.init(isBackground: true);
     expect(reloaded.checkMorningUnlockPin('4831'), isTrue);
     expect(reloaded.checkMorningUnlockPin('2026'), isFalse);
-    expect(reloaded.exportEncryptedBackup(), isNot(contains('4831')));
+    // Backups are built from the profile and schedule, so check those directly.
+    expect(jsonEncode([reloaded.profile.toJson(), reloaded.schedule.toJson()]), isNot(contains('4831')));
 
     await reloaded.resetAppData();
     expect(reloaded.hasMorningUnlockPin, isFalse);
