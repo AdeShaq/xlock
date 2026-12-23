@@ -163,7 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   content: Text(
-                    'Your streaks, profile, schedule, morning routine, daily and recovery history, and vault file list have been restored.',
+                    'Everything in the backup has been restored. Vault files are listed, but the files themselves are not part of a backup.',
                     style: AppTypography.body(size: 13, color: Colors.white70),
                   ),
                   actions: [

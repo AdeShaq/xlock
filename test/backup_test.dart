@@ -64,7 +64,8 @@ void main() {
 
       expect(BackupCrypto.isEncrypted(backup), isTrue);
       expect((jsonDecode(backup) as Map).keys, ['format', 'version', 'salt', 'nonce', 'data']);
-      expect(backup, isNot(contains('Ada')));
+      // Quotes can't occur in base64, so this can't match the ciphertext by chance.
+      expect(backup, isNot(contains('"Ada"')));
     });
 
     test('use a new salt and nonce every time', () async {
