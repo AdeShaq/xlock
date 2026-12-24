@@ -112,8 +112,9 @@ class _HelpGuideScreenState extends State<HelpGuideScreen> {
         'subtitle': 'Offline-First JSON Backup to Device Storage',
         'content':
             '• 100% Offline & Private: Your data is never sent to external servers or cloud databases. Everything lives on your device.\n'
-            '• Export JSON to Downloads: In Settings, tap "Export JSON" to generate a complete backup file saved directly to your Downloads folder and open the native save/share sheet.\n'
-            '• Restore from Backup: Tap "Restore JSON" to pick any previous backup file. XLOCK will parse, verify, and restore all your streak logs, history, custom alarms, and routines.\n'
+            '• Export JSON to Downloads: In Settings, tap "Export JSON" and choose a passphrase to generate a complete encrypted backup file saved directly to your Downloads folder and open the native save/share sheet.\n'
+            '• Keep Your Passphrase Safe: A lost passphrase cannot be recovered, and the backup cannot be opened without it.\n'
+            '• Restore from Backup: Tap "Restore JSON" to pick any previous backup file and enter its passphrase. Older unencrypted backups still work. XLOCK will parse, verify, and restore all your streak logs, history, custom alarms, and routines.\n'
             '• Automatic Daily Auto-Save: Every action auto-saves immediately and whenever the app is closed or placed in the background.',
       },
       {
