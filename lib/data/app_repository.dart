@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb, mergeSort;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +22,7 @@ import '../models/custom_daily_log.dart';
 import '../models/custom_alarm.dart';
 import '../models/workout_models.dart';
 import '../theme/mood_theme.dart';
+import 'backup_crypto.dart';
 import 'coaching_engine.dart';
 
 class AppRepository extends ChangeNotifier {
@@ -883,7 +886,7 @@ class AppRepository extends ChangeNotifier {
   }
 
   // Backup and Restore
-  String exportEncryptedBackup() {
+  Future<String> exportEncryptedBackup(String passphrase) {
     final map = {
       'version': '4.0',
       'owner': profile.name,
@@ -894,13 +897,38 @@ class AppRepository extends ChangeNotifier {
       'profile': profile.toJson(),
       'schedule': schedule.toJson(),
       'morningRoutine': morningRoutine.map((i) => i.toJson()).toList(),
+      'creditedStreakDates': _creditedStreakDates.toList(),
+      'enabledPillars': _enabledPillars,
+      'recoveryLockedWithPin': _recoveryLockedWithPin,
+      'hideQuickSuggestions': _hideQuickSuggestions,
+      'spiritualHistory': spiritualHistory.map((s) => s.toJson()).toList(),
+      'nextDayTodos': _nextDayTodos.map((t) => t.toJson()).toList(),
+      'customDailyLogs': _customDailyLogs.map((l) => l.toJson()).toList(),
+      'weeklyReports': weeklyReports.map((w) => w.toJson()).toList(),
+      'customAlarms': _customAlarms.map((a) => a.toJson()).toList(),
+      'customReminders': _customReminders.map((r) => r.toJson()).toList(),
+      'completedScheduleItemsByDate': _completedScheduleItemsByDate,
+      'deletedScheduleItemsByDate': _deletedScheduleItemsByDate,
+      'scheduleCustomOrder': _scheduleCustomOrder,
+      'foodHistory': _foodHistory,
+      'customExtraMetrics': _customExtraMetrics,
+      'customWorkoutRoutines': _customWorkoutRoutines,
+      'pinnedWorkoutSplits': _pinnedWorkoutSplits,
+      'lastActiveWorkoutSplit': _lastActiveWorkoutSplit,
+      'workoutHistory': _workoutHistory.map((s) => s.toJson()).toList(),
+      'bookTracker': _bookTracker.toJson(),
+      'completedBooks': _completedBooks.map((b) => b.toJson()).toList(),
+      'userBooks': _userBooks,
+      'learningSkills': _learningSkills.map((s) => s.toJson()).toList(),
+      'todaySelectedSkillIds': _todaySelectedSkillIds,
       'dailyHistory': dailyHistory.map((d) => d.toJson()).toList(),
       'vaultFiles': vaultFiles.map((v) => v.toJson()).toList(),
       'recoveryHistory': recoveryHistory.map((r) => r.toJson()).toList(),
     };
-    return jsonEncode(map);
+    return BackupCrypto.encrypt(jsonEncode(map), passphrase);
   }
 
+  /// Takes the backup's plain JSON. Encrypted files go through [BackupCrypto.decrypt] first.
   bool restoreFromBackupJson(String jsonStr) {
     try {
       final map = jsonDecode(jsonStr);
@@ -918,6 +946,34 @@ class AppRepository extends ChangeNotifier {
       final backupDays = readList('dailyHistory', DailyLog.fromJson) ?? [];
       final backupRecovery = readList('recoveryHistory', RecoveryLogEntry.fromJson) ?? [];
       final backupVault = readList('vaultFiles', VaultFileItem.fromJson) ?? [];
+      Map<String, List<String>> readDates(String key) => ((map[key] as Map?) ?? {})
+          .map((date, ids) => MapEntry(date as String, List<String>.from(ids as List)));
+      List<String>? readStrings(String key) => map[key] == null ? null : List<String>.from(map[key] as List);
+      Map<String, dynamic> asMap(Map<String, dynamic> item) => item;
+      final backupCreditedDates = readStrings('creditedStreakDates') ?? [];
+      final newPillars = readStrings('enabledPillars') ?? [];
+      final bool newRecoveryLocked = map['recoveryLockedWithPin'] ?? _recoveryLockedWithPin;
+      final bool newHideSuggestions = map['hideQuickSuggestions'] ?? _hideQuickSuggestions;
+      final backupSpiritual = readList('spiritualHistory', SpiritualCheckInEntry.fromJson) ?? [];
+      final backupTodos = readList<dynamic>('nextDayTodos', NextDayToDoList.fromJson) ?? [];
+      final backupCustomLogs = readList<dynamic>('customDailyLogs', CustomDailyLog.fromJson) ?? [];
+      final backupReports = readList('weeklyReports', WeeklyReport.fromJson) ?? [];
+      final backupAlarms = readList('customAlarms', CustomAlarmItem.fromJson) ?? [];
+      final backupReminders = readList('customReminders', CustomReminderItem.fromJson) ?? [];
+      final backupCompletedItems = readDates('completedScheduleItemsByDate');
+      final backupDeletedItems = readDates('deletedScheduleItemsByDate');
+      final backupOrder = readDates('scheduleCustomOrder');
+      final backupFood = readList('foodHistory', asMap) ?? [];
+      final backupMetrics = readList('customExtraMetrics', asMap) ?? [];
+      final backupRoutines = readList('customWorkoutRoutines', asMap) ?? [];
+      final newPinnedSplits = readStrings('pinnedWorkoutSplits') ?? _pinnedWorkoutSplits;
+      final String? newActiveSplit = map['lastActiveWorkoutSplit'] ?? _lastActiveWorkoutSplit;
+      final backupWorkouts = readList('workoutHistory', WorkoutSession.fromJson) ?? [];
+      final newBookTracker = map['bookTracker'] != null ? BookTracker.fromJson(map['bookTracker']) : _bookTracker;
+      final backupCompletedBooks = readList('completedBooks', CompletedBook.fromJson) ?? [];
+      final backupBooks = readList('userBooks', asMap) ?? [];
+      final backupSkills = readList('learningSkills', LearningSkill.fromJson) ?? [];
+      final newSelectedSkills = readStrings('todaySelectedSkillIds') ?? _todaySelectedSkillIds;
       final isFromToday = map['exportDate']?.toString().startsWith(todayString) ?? false;
 
       currentStreak = newCurrentStreak;
@@ -939,11 +995,62 @@ class AppRepository extends ChangeNotifier {
       recoveryHistory = _mergeBackup(backupRecovery, recoveryHistory, (r) => r.dateString)
         ..sort((a, b) => b.dateString.compareTo(a.dateString));
       vaultFiles = _mergeBackup(backupVault, vaultFiles, (v) => v.id);
+
+      _creditedStreakDates = {..._creditedStreakDates, ...backupCreditedDates};
+      if (newPillars.isNotEmpty) _enabledPillars = newPillars;
+      _recoveryLockedWithPin = newRecoveryLocked;
+      _hideQuickSuggestions = newHideSuggestions;
+      spiritualHistory = _mergeBackup(backupSpiritual, spiritualHistory, (s) => s.dateString);
+      _nextDayTodos = _mergeBackup(backupTodos, _nextDayTodos, (t) => t.targetDateString);
+      _customDailyLogs = _mergeBackup(backupCustomLogs, _customDailyLogs, (l) => l.id);
+      mergeSort(_customDailyLogs, compare: (a, b) => b.dateString.compareTo(a.dateString));
+      weeklyReports = _mergeBackup(backupReports, weeklyReports, (w) => w.weekStartDate)
+        ..sort((a, b) => b.weekStartDate.compareTo(a.weekStartDate));
+      _completedScheduleItemsByDate = {..._completedScheduleItemsByDate, ...backupCompletedItems};
+      _deletedScheduleItemsByDate = {..._deletedScheduleItemsByDate, ...backupDeletedItems};
+      _scheduleCustomOrder = {..._scheduleCustomOrder, ...backupOrder};
+      _foodHistory = _mergeBackup(backupFood, _foodHistory, (f) => '${f['date']}|${f['time']}|${f['food']}');
+      mergeSort(_foodHistory, compare: (a, b) => '${b['date']}'.compareTo('${a['date']}'));
+      _customExtraMetrics = _mergeBackup(backupMetrics, _customExtraMetrics, (m) => '${m['id']}');
+      _customWorkoutRoutines = _mergeBackup(backupRoutines, _customWorkoutRoutines, (r) => '${r['id']}');
+      _pinnedWorkoutSplits = newPinnedSplits;
+      _lastActiveWorkoutSplit = newActiveSplit;
+      _workoutHistory = _mergeBackup(backupWorkouts, _workoutHistory, (w) => '${w.dateString}|${w.splitName}');
+      mergeSort(_workoutHistory, compare: (a, b) => a.dateString.compareTo(b.dateString));
+      _bookTracker = newBookTracker;
+      if (_bookTracker.lastReadDate != todayString) _bookTracker.resetForNewDay();
+      _completedBooks =
+          _mergeBackup(backupCompletedBooks, _completedBooks, (b) => '${b.title}|${b.dateCompleted}');
+      _userBooks = _mergeBackup(backupBooks, _userBooks, (b) => '${b['title']}');
+      _learningSkills = _mergeBackup(backupSkills, _learningSkills, (s) => s.id);
+      _todaySelectedSkillIds = newSelectedSkills;
+
+      _customAlarms = _mergeBackup(backupAlarms, _customAlarms, (a) => a.id);
+      _customReminders = _mergeBackup(backupReminders, _customReminders, (r) => r.id);
+      for (final alarm in _customAlarms) {
+        alarm.soundPath = _soundOnThisDevice(alarm.soundPath);
+      }
+      for (final reminder in _customReminders) {
+        reminder.soundPath = _soundOnThisDevice(reminder.soundPath);
+      }
+      schedule.wakeAlarmSoundPath = _soundOnThisDevice(schedule.wakeAlarmSoundPath);
+      schedule.prayerAlarmSoundPath = _soundOnThisDevice(schedule.prayerAlarmSoundPath);
+      schedule.notificationSoundPath = _soundOnThisDevice(schedule.notificationSoundPath);
+
       _saveAll();
+      // Restored alarms only ring once they are scheduled with the device.
+      if (_isLoaded) syncAllAlarmsAndReminders(force: true).catchError((_) {});
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  /// Drops a custom sound file that is missing here, such as after moving to a
+  /// new phone, so the alarm falls back to its default sound.
+  String? _soundOnThisDevice(String? path) {
+    if (path == null || path.startsWith('assets/') || kIsWeb) return path;
+    return File(path).existsSync() ? path : null;
   }
 
   List<T> _mergeBackup<T>(List<T> backup, List<T> current, String Function(T) keyOf) {

@@ -60,7 +60,7 @@ I built it for myself first, to replace willpower with systems.
 
 ### Data and privacy
 - All data lives in on-device storage (`SharedPreferences`, JSON-serialised).
-- A personal vault for files, and JSON backup export and restore.
+- A personal vault for files, and passphrase-encrypted backup export and restore.
 - Each pillar can be switched on or off, and the navigation adapts to match.
 
 ---
@@ -124,7 +124,7 @@ flutter test
 
 - Version 7.7 runs on Android. iOS builds have not been tested.
 - The Android home-screen widget layouts exist, but the Dart side doesn't push streak data to them yet.
-- The backup export is plain JSON, not encrypted. Keep exported files private.
+- Backup exports are encrypted with a passphrase you choose (Argon2id and AES-256-GCM). A lost passphrase cannot be recovered. Backups exported by earlier versions are plain JSON, so keep those files private.
 - The web build is a UI preview only. Mobile-only plugins are skipped or fail quietly in the browser.
 
 ---
